@@ -316,10 +316,26 @@ function wireTxnModal() {
       return toast('Nicht gespeichert: ' + err.message, 8000);
     }
 
-    if (pendingReceiptDataUrl === null) {
-      await deleteReceipt(id);
-    } else if (typeof pendingReceiptDataUrl === 'string') {
-      await saveReceipt(id, pendingReceiptDataUrl);
+    // Ab hier ist die Buchung gespeichert: ein zweiter Klick auf „Speichern“
+    // bearbeitet sie, statt sie mit neuer Id doppelt anzulegen.
+    document.getElementById('txnId').value = id;
+
+    // Scheitert der Beleg (IndexedDB voll, privater Modus), gibt es eine Meldung
+    // statt eines stummen Fehlers; die Buchung trägt dann keinen Beleg-Vermerk,
+    // der nicht da ist (Gesamtprüfung 05.11.c A8-2).
+    try {
+      if (pendingReceiptDataUrl === null) {
+        await deleteReceipt(id);
+      } else if (typeof pendingReceiptDataUrl === 'string') {
+        await saveReceipt(id, pendingReceiptDataUrl);
+      }
+    } catch (err) {
+      if (typeof pendingReceiptDataUrl === 'string' && !(vorher && vorher.hasReceipt)) {
+        txn.hasReceipt = false;
+        try { upsertTransaction(txn); } catch (e2) { /* Meldung folgt ohnehin */ }
+      }
+      rerenderAll();
+      return toast('Buchung gespeichert, Beleg aber nicht: ' + ((err && err.message) || err) + '. Erneut „Speichern“ versucht es noch einmal.', 8000);
     }
 
     closeModal('txnModalBackdrop');

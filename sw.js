@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kassenbuch-v25';
+const CACHE_NAME = 'kassenbuch-v26';
 const SHELL_FILES = [
   './',
   './index.html',
