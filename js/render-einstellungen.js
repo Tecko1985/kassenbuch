@@ -158,7 +158,7 @@ function renderCatChips(type) {
   const cats = getCategories(type);
   if (!cats.length) return `<div class="empty-state">Keine Kategorien.</div>`;
   return `<div class="cat-chips" data-type="${type}">${cats.map(c => `
-    <span class="cat-chip">${escapeHtml(c)}<button type="button" data-cat="${escapeHtml(c)}" title="Kategorie löschen">✕</button></span>
+    <span class="cat-chip">${escapeHtml(c)}<button type="button" data-cat="${escapeHtml(c)}" title="Kategorie löschen" aria-label="Kategorie ${escapeHtml(c)} löschen">✕</button></span>
   `).join('')}</div>`;
 }
 
